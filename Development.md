@@ -2,7 +2,7 @@
 
 How to work on the theme: setting up a clone, the Composer scripts, and the checks a pull request runs. The issue-to-merge path (an issue, a branch linked to it, a pull request to `master` with a test plan) is in the [contributing guide](https://github.com/UAMS-Web/medicine-uams/blob/master/CONTRIBUTING.md).
 
-Written against v1.0.2.
+Written against v1.0.2, without the `functions.php` file, its test and its mutation path that v1.0.2 still carries and `master` removes for the next release.
 
 ## Setting up
 
@@ -16,7 +16,7 @@ The suite needs no WordPress install and no database: WordPress functions are mo
 | Script | What it runs |
 | --- | --- |
 | `composer test` | The Pest unit suite in `tests/Unit/` |
-| `composer mutate` | Pest mutation testing over `functions.php` and `thinstrip.php`, naming the two test files |
+| `composer mutate` | Pest mutation testing over `thinstrip.php`, naming its test file |
 | `composer stan` | PHPStan, configured in `phpstan.neon.dist` |
 | `composer test:pint` | Pint in check mode; `composer pint` applies the formatting |
 | `composer test:refactor` | Rector's gating profile as a dry run; `composer refactor` applies it |
@@ -28,7 +28,6 @@ The suite needs no WordPress install and no database: WordPress functions are mo
 
 | Test file | What it pins |
 | --- | --- |
-| `tests/Unit/FunctionsTest.php` | The markup `my_acf_admin_head()` prints, and the filter and action `functions.php` registers |
 | `tests/Unit/ThinstripTest.php` | The header markup `thinstrip.php` prints |
 
 Before changing code that has no test, add one that captures what it does now; the contributing guide describes the order.
@@ -39,9 +38,19 @@ The `CI` workflow calls the shared job chain in [`UAMS-Web/uams-ci-workflows`](h
 
 A full mutation run also runs weekly on a schedule.
 
+Three more workflows run beside `CI`, and `master` requires none of them:
+
+| Workflow | When it runs | What it does |
+| --- | --- | --- |
+| `Assign author` | A pull request opens or merges | Assigns the pull request, and at the merge the issues it closes, to its author |
+| `Check commit session links` | A pull request opens or gets a push | Fails when a commit message carries a trailer linking to a tool session |
+| `Check issue types` | Weekly, and by hand | Fails, listing the numbers, when an open issue has no issue type |
+
+Each one is an unedited copy of a template in `.claude/skills/`, and the chain's `Synced files` job fails when a copy differs.
+
 ## What ships
 
-`.gitattributes` keeps the GitHub download to `style.css`, `functions.php`, `thinstrip.php` and `screenshot.png`. A new file the theme runs needs its own `-export-ignore` line in the same change, or it is missing from the download; the download-archive check reports any file that ships and should not.
+`.gitattributes` keeps the GitHub download to `style.css`, `thinstrip.php` and `screenshot.png`. A new file the theme runs needs its own `-export-ignore` line in the same change, or it is missing from the download; the download-archive check reports any file that ships and should not.
 
 ## The wiki
 
